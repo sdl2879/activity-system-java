@@ -1,128 +1,50 @@
 package com.campus.activity.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.campus.activity.entity.User;
-import com.campus.activity.mapper.UserMapper;
-import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 
-@Service
-@RequiredArgsConstructor
-public class UserService {
-    
-    private final UserMapper userMapper;
-    private final RecommendService recommendService;
-    private final PasswordEncoder passwordEncoder;
-    
-    public Page<User> getUserList(int pageNum, int pageSize, String username, String role, Integer status) {
-        LambdaQueryWrapper<User> wrapper = new LambdaQueryWrapper<>();
-        
-        if (username != null && !username.isEmpty()) {
-            wrapper.like(User::getUsername, username);
-        }
-        if (role != null && !role.isEmpty()) {
-            wrapper.eq(User::getRole, role);
-        }
-        if (status != null) {
-            wrapper.eq(User::getStatus, status);
-        }
-        
-        wrapper.orderByDesc(User::getCreateTime);
-        
-        return userMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
-    }
-    
-    public User getUserById(Long id) {
-        return userMapper.selectById(id);
-    }
-    
-    public void createUser(User user) {
-        User existUser = userMapper.selectOne(
-            new LambdaQueryWrapper<User>().eq(User::getUsername, user.getUsername())
-        );
-        
-        if (existUser != null) {
-            throw new RuntimeException("用户名已存在");
-        }
-        
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        if (user.getStatus() == null) {
-            user.setStatus(1);
-        }
-        if (user.getNewUser() == null) {
-            user.setNewUser(true);
-        }
-        if (user.getPoints() == null) {
-            user.setPoints(0);
-        }
-        userMapper.insert(user);
-    }
-    
-    public void updateUser(User user) {
-        User existing = userMapper.selectById(user.getId());
-        if (existing == null) {
-            throw new RuntimeException("用户不存在");
-        }
+/**
+ * 用户服务接口
+ */
+public interface UserService {
 
-        if (user.getNickname() != null) existing.setNickname(user.getNickname());
-        if (user.getEmail() != null) existing.setEmail(user.getEmail());
-        if (user.getPhone() != null) existing.setPhone(user.getPhone());
-        if (user.getAvatar() != null) existing.setAvatar(user.getAvatar());
-        if (user.getCollege() != null) existing.setCollege(user.getCollege());
-        if (user.getMajor() != null) existing.setMajor(user.getMajor());
-        if (user.getStudentNo() != null) existing.setStudentNo(user.getStudentNo());
-        if (user.getNewUser() != null) existing.setNewUser(user.getNewUser());
-        if (user.getPoints() != null) existing.setPoints(user.getPoints());
-        if (user.getInterestTags() != null) existing.setInterestTags(user.getInterestTags());
-        if (user.getRole() != null) existing.setRole(user.getRole());
-        if (user.getStatus() != null) existing.setStatus(user.getStatus());
+    /**
+     * 分页查询用户列表
+     */
+    Page<User> getUserList(int pageNum, int pageSize, String username, String role, Integer status);
 
-        userMapper.updateById(existing);
-        recommendService.clearUserRecommendCache(existing.getId());
-    }
-    
-    public void deleteUser(Long id) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw new RuntimeException("用户不存在");
-        }
-        
-        if ("SUPER_ADMIN".equals(user.getRole())) {
-            throw new RuntimeException("不能删除超级管理员账号");
-        }
-        
-        userMapper.deleteById(id);
-        recommendService.clearUserRecommendCache(id);
-    }
-    
-    public void updateUserStatus(Long id, Integer status) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw new RuntimeException("用户不存在");
-        }
-        
-        user.setStatus(status);
-        userMapper.updateById(user);
-    }
-    
-    public void resetPassword(Long id, String newPassword) {
-        User user = userMapper.selectById(id);
-        if (user == null) {
-            throw new RuntimeException("用户不存在");
-        }
-        
-        user.setPassword(passwordEncoder.encode(newPassword));
-        userMapper.updateById(user);
-    }
-    
-    public void updateUserInterests(Long userId, String interestTags) {
-        User user = userMapper.selectById(userId);
-        if (user != null) {
-            user.setInterestTags(interestTags);
-            userMapper.updateById(user);
-            recommendService.clearUserRecommendCache(userId);
-        }
-    }
+    /**
+     * 根据ID查询用户
+     */
+    User getUserById(Long id);
+
+    /**
+     * 创建用户
+     */
+    void createUser(User user);
+
+    /**
+     * 更新用户信息
+     */
+    void updateUser(User user);
+
+    /**
+     * 删除用户
+     */
+    void deleteUser(Long id);
+
+    /**
+     * 更新用户状态
+     */
+    void updateUserStatus(Long id, Integer status);
+
+    /**
+     * 重置用户密码
+     */
+    void resetPassword(Long id, String newPassword);
+
+    /**
+     * 更新用户兴趣标签
+     */
+    void updateUserInterests(Long userId, String interestTags);
 }
