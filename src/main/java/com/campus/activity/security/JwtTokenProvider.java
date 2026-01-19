@@ -81,6 +81,7 @@ public class JwtTokenProvider {
     }
 
     /**
+     * 实现基于角色的权限控制 (RBAC)
      * 获取签名密钥
      * 将配置的字符串密钥转换为符合 HS256 算法要求的 SecretKey 对象
      * @return SecretKey 对象

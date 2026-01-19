@@ -55,7 +55,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // 认证管理器（用于手动认证）
+    // 认证管理器（认证用于手动认证）
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
