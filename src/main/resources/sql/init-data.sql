@@ -1,8 +1,8 @@
--- 初始化管理员账号 (密码: admin123)
+-- 初始化-管理员账号 (密码: admin123)
 INSERT INTO `user` (`username`, `password`, `nickname`, `role`, `status`, `interest_tags`) 
 VALUES ('admin', '$2a$10$M7XMG03zxfaDCV/9bKCvCOAJrMx.u.NThl6RPSKqwZeM0qBcMnX.e', '管理员', 'SUPER_ADMIN', 1, '[]');
 
--- 初始化测试学生账号 (密码: student123)
+-- 初始化测试-学生账号 (密码: student123)
 INSERT INTO `user` (`username`, `password`, `nickname`, `email`, `role`, `status`, `interest_tags`) 
 VALUES 
 ('student1', '$2a$10$LFdgrHLGSTQski3qdiAccOlJ6M.0jhexOedMO5uLJE5hDo.RwXuhK', '张三', 'zhangsan@example.com', 'STUDENT', 1, '["学术", "科技"]'),
