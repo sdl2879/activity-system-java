@@ -77,7 +77,7 @@ public class ActivityController {
     }
 
     /**
-     * 审核活动
+     * 审核-活动
      * 权限：仅学院管理员/超级管理员
      */
     @PostMapping("/{id}/audit")

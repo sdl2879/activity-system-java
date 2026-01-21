@@ -34,7 +34,7 @@ public interface ActivityService {
     void deleteActivity(Long id);
 
     /**
-     * 审核活动（更新审核状态/备注，通过则发布）
+     * 审核活动（更新审核活动状态/备注，通过则发布）
      */
     void auditActivity(Long id, Integer auditStatus, String auditRemark);
 }

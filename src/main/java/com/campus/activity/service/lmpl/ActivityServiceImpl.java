@@ -95,7 +95,7 @@ public class ActivityServiceImpl implements ActivityService {
         if (activity != null) {
             activity.setAuditStatus(auditStatus);
             activity.setAuditRemark(auditRemark);
-            if (auditStatus == 1) { // 审核通过则设为已发布
+            if (auditStatus == 1) { // 审核活动通过则设为已发布
                 activity.setStatus(2);
             }
             activityMapper.updateById(activity);
