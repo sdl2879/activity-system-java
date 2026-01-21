@@ -34,7 +34,7 @@ public class Activity {
 
     private Integer status; // 活动状态：0-草稿 1-待审核 2-已发布 3-进行中 4-已结束 5-已取消
     private Integer auditStatus; // 审核状态：0-待审核 1-通过 2-拒绝
-    private String auditRemark; // 审核备注
+    private String auditRemark; // 审核-备注
 
     private Integer viewCount; // 浏览量
     private Integer likeCount; // 点赞数
