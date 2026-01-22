@@ -8,6 +8,7 @@ import com.campus.activity.entity.Activity;
  */
 public interface ActivityService {
 
+
     /**
      * 分页查询活动列表（多条件筛选）
      */

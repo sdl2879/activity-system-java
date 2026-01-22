@@ -18,6 +18,8 @@ public class ActivityController {
     // 注入活动服务
     private final ActivityService activityService;
 
+
+
     /**
      * 分页查询活动列表（支持多条件筛选）
      * 无需权限，所有登录用户均可访问
@@ -32,16 +34,6 @@ public class ActivityController {
         Page<Activity> page = activityService.getActivityList(pageNum, pageSize, category, keyword, status);
         return Result.success(PageResult.of(page)); // 转换为自定义分页结果返回
     }
-
-    /**
-     * 根据ID查询活动详情
-     * 无需权限，所有登录用户均可访问
-     */
-    @GetMapping("/{id}")
-    public Result<Activity> getActivityById(@PathVariable Long id) { // 活动ID
-        return Result.success(activityService.getActivityById(id));
-    }
-
     /**
      * 创建活动
      * 权限：组织者/学院管理员/超级管理员

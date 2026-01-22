@@ -11,6 +11,7 @@ public class Activity {
     @TableId(type = IdType.AUTO) // 主键自增
     private Long id; // 活动ID
 
+
     private String title; // 活动标题
     private String description; // 活动描述
     private String category; // 活动分类：学术、文体、志愿、社团等

@@ -84,6 +84,7 @@ public class ActivityServiceImpl implements ActivityService {
         activityMapper.updateById(activity);
     }
 
+
     @Override
     public void deleteActivity(Long id) {
         activityMapper.deleteById(id);
