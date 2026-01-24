@@ -41,6 +41,7 @@ public class CheckInServiceImpl implements CheckInService {
         checkIn.setCheckInTime(LocalDateTime.now());
         checkInMapper.insert(checkIn);
 
+
         // 活动有积分则给用户加积分
         Activity activity = activityMapper.selectById(checkIn.getActivityId());
         if (activity != null && activity.getScore() != null && activity.getScore() > 0) {

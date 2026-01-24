@@ -30,6 +30,7 @@ public interface CheckInService {
      */
     Page<CheckIn> getCheckInList(Long activityId, int pageNum, int pageSize);
 
+
     /**
      * 查询指定用户的所有签到记录
      */
