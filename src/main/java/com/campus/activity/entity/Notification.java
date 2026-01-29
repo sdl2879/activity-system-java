@@ -14,7 +14,7 @@ public class Notification {
     private String title;
     private String content;
     private String type; // activity, system, reminder
-    private Long relatedId; // 关联的活动ID或其他ID
+    private Long relatedId;  // 关联的活动ID或其他ID
     private Boolean isRead;
     
     @TableField(fill = FieldFill.INSERT)
