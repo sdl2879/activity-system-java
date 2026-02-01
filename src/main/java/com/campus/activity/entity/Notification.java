@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 public class Notification {
     @TableId(type = IdType.AUTO)
     private Long id;
-    
-    private Long userId;
-    private String title;
-    private String content;
-    private String type; // activity, system, reminder
-    private Long relatedId;  // 关联的活动ID或其他ID
-    private Boolean isRead;
-    
+
+    private Long userId;        // 接收用户ID
+    private String title;       // 消息标题
+    private String content;     // 消息内容
+    private String type;        // 类型(activity/system/reminder)
+    private Long relatedId;     // 关联业务ID(如活动ID)
+    private Boolean isRead;     // 是否已读
+
     @TableField(fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
+    private LocalDateTime createTime; // 创建时间
 }
