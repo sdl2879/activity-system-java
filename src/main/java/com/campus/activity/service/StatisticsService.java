@@ -1,195 +1,158 @@
 package com.campus.activity.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.campus.activity.entity.Activity;
-import com.campus.activity.entity.Registration;
-import com.campus.activity.mapper.ActivityMapper;
-import com.campus.activity.mapper.RegistrationMapper;
-import lombok.Data;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
+import java.util.List;
+import java.util.Map;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.*;
-import java.util.stream.Collectors;
+/**
+ * 活动统计服务接口
+ * 定义所有活动统计相关的业务方法
+ * @author 开发者
+ * @date 2026-03-03
+ */
+public interface StatisticsService {
 
-@Service
-@RequiredArgsConstructor
-public class StatisticsService {
-    
-    private final ActivityMapper activityMapper;
-    private final RegistrationMapper registrationMapper;
-    
-    public Map<String, Object> getOverviewStatistics() {
-        Map<String, Object> result = new HashMap<>();
-        
-        List<Activity> allActivities = activityMapper.selectList(null);
-        result.put("totalActivities", allActivities.size());
-        
-        long publishedCount = allActivities.stream()
-                .filter(a -> a.getStatus() == 2)
-                .count();
-        result.put("publishedActivities", publishedCount);
-        
-        List<Registration> allRegistrations = registrationMapper.selectList(null);
-        result.put("totalRegistrations", allRegistrations.size());
-        
-        return result;
+    /**
+     * 获取活动概览统计数据
+     * 包含：总活动数、已发布活动数、总报名数
+     * @return 概览统计结果Map
+     */
+    Map<String, Object> getOverviewStatistics();
+
+    /**
+     * 获取按活动分类统计的数据
+     * 统计每个分类下的活动数量
+     * @return 分类统计列表
+     */
+    List<CategoryStatistics> getCategoryStatistics();
+
+    /**
+     * 获取热门活动列表
+     * 按浏览量降序排列，返回指定数量的已发布活动
+     * @param limit 返回的活动数量
+     * @return 热门活动列表
+     */
+    List<Activity> getHotActivities(int limit);
+
+    /**
+     * 获取指定天数内的活动创建趋势
+     * 按日期统计每天创建的活动数量
+     * @param days 统计的天数
+     * @return 活动趋势列表（日期+数量）
+     */
+    List<ActivityTrend> getActivityTrend(int days);
+
+    /**
+     * 获取分类详情统计数据
+     * 包含每个分类的活动数、总浏览量、总点赞数、总参与人数
+     * @return 分类详情统计列表
+     */
+    List<CategoryDetailStatistics> getCategoryDetailStatistics();
+
+    /**
+     * 获取活动散点图数据
+     * 用于可视化展示活动的浏览、参与、点赞数据分布
+     * @return 活动散点图数据列表
+     */
+    List<ActivityScatter> getActivityScatterData();
+
+    /**
+     * 获取按活动状态统计的数据
+     * 统计每个状态下的活动数量，并映射状态名称
+     * @return 状态统计列表
+     */
+    List<StatusStatistics> getStatusStatistics();
+
+    // ========== 内部数据传输对象（DTO）定义 ==========
+
+    /**
+     * 分类统计DTO
+     */
+    class CategoryStatistics {
+        private String category; // 活动分类
+        private Integer count;   // 该分类下的活动数量
+
+        // Getter & Setter
+        public String getCategory() { return category; }
+        public void setCategory(String category) { this.category = category; }
+        public Integer getCount() { return count; }
+        public void setCount(Integer count) { this.count = count; }
     }
-    
-    public List<CategoryStatistics> getCategoryStatistics() {
-        List<Activity> activities = activityMapper.selectList(null);
-        
-        Map<String, Long> categoryCount = activities.stream()
-                .collect(Collectors.groupingBy(Activity::getCategory, Collectors.counting()));
-        
-        return categoryCount.entrySet().stream()
-                .map(entry -> {
-                    CategoryStatistics stat = new CategoryStatistics();
-                    stat.setCategory(entry.getKey());
-                    stat.setCount(entry.getValue().intValue());
-                    return stat;
-                })
-                .collect(Collectors.toList());
+
+    /**
+     * 活动趋势DTO
+     */
+    class ActivityTrend {
+        private String date;   // 日期（格式：MM-dd）
+        private Integer count; // 当日创建的活动数量
+
+        // Getter & Setter
+        public String getDate() { return date; }
+        public void setDate(String date) { this.date = date; }
+        public Integer getCount() { return count; }
+        public void setCount(Integer count) { this.count = count; }
     }
-    
-    public List<Activity> getHotActivities(int limit) {
-        return activityMapper.selectList(
-            new LambdaQueryWrapper<Activity>()
-                .eq(Activity::getStatus, 2)
-                .orderByDesc(Activity::getViewCount)
-                .last("LIMIT " + limit)
-        );
+
+    /**
+     * 分类详情统计DTO
+     */
+    class CategoryDetailStatistics {
+        private String category;          // 活动分类
+        private Integer count;            // 该分类下的活动数量
+        private Integer viewCount;        // 该分类下的总浏览量
+        private Integer likeCount;        // 该分类下的总点赞数
+        private Integer participantCount; // 该分类下的总参与人数
+
+        // Getter & Setter
+        public String getCategory() { return category; }
+        public void setCategory(String category) { this.category = category; }
+        public Integer getCount() { return count; }
+        public void setCount(Integer count) { this.count = count; }
+        public Integer getViewCount() { return viewCount; }
+        public void setViewCount(Integer viewCount) { this.viewCount = viewCount; }
+        public Integer getLikeCount() { return likeCount; }
+        public void setLikeCount(Integer likeCount) { this.likeCount = likeCount; }
+        public Integer getParticipantCount() { return participantCount; }
+        public void setParticipantCount(Integer participantCount) { this.participantCount = participantCount; }
     }
-    
-    public List<ActivityTrend> getActivityTrend(int days) {
-        LocalDate endDate = LocalDate.now();
-        LocalDate startDate = endDate.minusDays(days);
-        
-        List<Activity> activities = activityMapper.selectList(
-            new LambdaQueryWrapper<Activity>()
-                .between(Activity::getCreateTime, startDate.atStartOfDay(), endDate.atTime(23, 59, 59))
-                .orderByAsc(Activity::getCreateTime)
-        );
-        
-        Map<String, Long> dateCount = activities.stream()
-                .collect(Collectors.groupingBy(
-                    a -> a.getCreateTime().toLocalDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd")),
-                    Collectors.counting()
-                ));
-        
-        List<ActivityTrend> result = new ArrayList<>();
-        for (int i = 0; i < days; i++) {
-            LocalDate date = startDate.plusDays(i);
-            String dateStr = date.format(DateTimeFormatter.ofPattern("MM-dd"));
-            ActivityTrend trend = new ActivityTrend();
-            trend.setDate(dateStr);
-            trend.setCount(dateCount.getOrDefault(date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")), 0L).intValue());
-            result.add(trend);
-        }
-        
-        return result;
+
+    /**
+     * 活动散点图DTO
+     */
+    class ActivityScatter {
+        private String title;           // 活动标题
+        private Integer viewCount;      // 浏览量
+        private Integer participantCount; // 参与人数
+        private Integer likeCount;      // 点赞数
+        private String category;        // 活动分类
+
+        // Getter & Setter
+        public String getTitle() { return title; }
+        public void setTitle(String title) { this.title = title; }
+        public Integer getViewCount() { return viewCount; }
+        public void setViewCount(Integer viewCount) { this.viewCount = viewCount; }
+        public Integer getParticipantCount() { return participantCount; }
+        public void setParticipantCount(Integer participantCount) { this.participantCount = participantCount; }
+        public Integer getLikeCount() { return likeCount; }
+        public void setLikeCount(Integer likeCount) { this.likeCount = likeCount; }
+        public String getCategory() { return category; }
+        public void setCategory(String category) { this.category = category; }
     }
-    
-    public List<CategoryDetailStatistics> getCategoryDetailStatistics() {
-        List<Activity> activities = activityMapper.selectList(null);
-        
-        Map<String, List<Activity>> categoryMap = activities.stream()
-                .collect(Collectors.groupingBy(Activity::getCategory));
-        
-        return categoryMap.entrySet().stream()
-                .map(entry -> {
-                    CategoryDetailStatistics stat = new CategoryDetailStatistics();
-                    stat.setCategory(entry.getKey());
-                    stat.setCount(entry.getValue().size());
-                    stat.setViewCount(entry.getValue().stream().mapToInt(Activity::getViewCount).sum());
-                    stat.setLikeCount(entry.getValue().stream().mapToInt(Activity::getLikeCount).sum());
-                    stat.setParticipantCount(entry.getValue().stream().mapToInt(Activity::getCurrentParticipants).sum());
-                    return stat;
-                })
-                .collect(Collectors.toList());
-    }
-    
-    public List<ActivityScatter> getActivityScatterData() {
-        List<Activity> activities = activityMapper.selectList(
-            new LambdaQueryWrapper<Activity>()
-                .eq(Activity::getStatus, 2)
-        );
-        
-        return activities.stream()
-                .map(a -> {
-                    ActivityScatter scatter = new ActivityScatter();
-                    scatter.setTitle(a.getTitle());
-                    scatter.setViewCount(a.getViewCount());
-                    scatter.setParticipantCount(a.getCurrentParticipants());
-                    scatter.setLikeCount(a.getLikeCount());
-                    scatter.setCategory(a.getCategory());
-                    return scatter;
-                })
-                .collect(Collectors.toList());
-    }
-    
-    public List<StatusStatistics> getStatusStatistics() {
-        List<Activity> activities = activityMapper.selectList(null);
-        
-        Map<Integer, Long> statusCount = activities.stream()
-                .collect(Collectors.groupingBy(Activity::getStatus, Collectors.counting()));
-        
-        Map<Integer, String> statusNames = new HashMap<>();
-        statusNames.put(0, "草稿");
-        statusNames.put(1, "待审核");
-        statusNames.put(2, "已发布");
-        statusNames.put(3, "进行中");
-        statusNames.put(4, "已结束");
-        statusNames.put(5, "已取消");
-        
-        return statusCount.entrySet().stream()
-                .map(entry -> {
-                    StatusStatistics stat = new StatusStatistics();
-                    stat.setStatus(entry.getKey());
-                    stat.setStatusName(statusNames.getOrDefault(entry.getKey(), "未知"));
-                    stat.setCount(entry.getValue().intValue());
-                    return stat;
-                })
-                .sorted(Comparator.comparingInt(StatusStatistics::getStatus))
-                .collect(Collectors.toList());
-    }
-    
-    @Data
-    public static class CategoryStatistics {
-        private String category;
-        private Integer count;
-    }
-    
-    @Data
-    public static class ActivityTrend {
-        private String date;
-        private Integer count;
-    }
-    
-    @Data
-    public static class CategoryDetailStatistics {
-        private String category;
-        private Integer count;
-        private Integer viewCount;
-        private Integer likeCount;
-        private Integer participantCount;
-    }
-    
-    @Data
-    public static class ActivityScatter {
-        private String title;
-        private Integer viewCount;
-        private Integer participantCount;
-        private Integer likeCount;
-        private String category;
-    }
-    
-    @Data
-    public static class StatusStatistics {
-        private Integer status;
-        private String statusName;
-        private Integer count;
+
+    /**
+     * 状态统计DTO
+     */
+    class StatusStatistics {
+        private Integer status;      // 活动状态码
+        private String statusName;   // 状态名称（如：草稿、已发布）
+        private Integer count;       // 该状态下的活动数量
+
+        // Getter & Setter
+        public Integer getStatus() { return status; }
+        public void setStatus(Integer status) { this.status = status; }
+        public String getStatusName() { return statusName; }
+        public void setStatusName(String statusName) { this.statusName = statusName; }
+        public Integer getCount() { return count; }
+        public void setCount(Integer count) { this.count = count; }
     }
 }
