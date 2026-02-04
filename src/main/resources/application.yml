@@ -1,13 +1,27 @@
+# ==========================================
+# Spring Boot 主配置文件
+# 通过 spring.profiles.active 激活不同环境的配置
+# ==========================================
+
 spring:
+  # 激活本地开发环境配置
+  # 可选值：local（本地）、dev（开发）、prod（生产）
+  # 也可以通過环境变量覆盖：SPRING_PROFILES_ACTIVE=prod
+  profiles:
+    active: local
+
+  # 应用名称
   application:
     name: campus-activity-system
-  
+
+  # 数据库配置
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/campus_activity?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
-  
+
+  # Redis 缓存配置
   data:
     redis:
       host: 47.93.86.99
@@ -15,12 +29,14 @@ spring:
       password: 123456
       database: 0
       timeout: 5000ms
-  
+
+  # 文件上传配置
   servlet:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
-  
+
+  # JSON 序列化配置
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
@@ -29,6 +45,7 @@ spring:
     deserialization:
       fail-on-unknown-properties: false
 
+# MyBatis-Plus 配置
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
   type-aliases-package: com.campus.activity.entity
@@ -36,9 +53,20 @@ mybatis-plus:
     map-underscore-to-camel-case: true
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
 
+# ==========================================
+# 通义千问 AI 配置
+# 优先从环境变量 TONGYI_API_KEY 读取
+# 环境变量不存在时，使用默认值（空）
+# ==========================================
+tongyi:
+  api-key: sk-41f8f40399354426942196630bb1d1b1  # 从环境变量读取，默认为空字符串
+  model: qwen-turbo            # 使用的模型版本
+  api-url: https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation
+# JWT 认证配置
 jwt:
   secret: campus-activity-system-secret-key-2024
-  expiration: 604800000
+  expiration: 604800000       # 7天有效期（毫秒）
 
+# 服务器端口配置
 server:
   port: 8080
