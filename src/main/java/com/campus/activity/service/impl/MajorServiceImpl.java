@@ -1,4 +1,4 @@
-package com.campus.activity.service.lmpl;
+package com.campus.activity.service.impl;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.campus.activity.service.MajorService;
 import org.springframework.stereotype.Service;
