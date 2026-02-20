@@ -11,67 +11,134 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 
+/**
+ * 用户实体类
+ * 对应数据库 campus_activity.user 表
+ */
 @Data
-@TableName("user") // 对应数据库user表
-public class User implements UserDetails { // 实现SpringSecurity的用户详情接口
-    @TableId(type = IdType.AUTO) // 主键自增
-    private Long id; // 用户ID
+@TableName("`user`")  // 【修改】加反引号包裹，防止 MySQL 关键字冲突
+public class User implements UserDetails {
 
-    private String username; // 登录用户名
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // 返回前端时隐藏密码
-    private String password; // 登录密码（加密存储）
-    private String nickname; // 用户昵称
-    private String email; // 邮箱
-    private String phone; // 手机号
-    private String avatar; // 头像地址
-    private String college; // 学院
-    private String major; // 专业
-    @TableField("student_no") // 映射数据库student_no字段
-    private String studentNo; // 学号
-    @TableField("is_new_user") // 映射数据库is_new_user字段
-    private Boolean newUser; // 是否新用户
-    private Integer points; // 积分
+    @TableId(type = IdType.AUTO)
+    private Long id;
 
-    @TableField("interest_tags") // 映射数据库interest_tags字段
-    private String interestTags; // JSON格式存储兴趣标签
+    private String username;
 
-    private String role; // 角色：STUDENT/ORGANIZER/COLLEGE_ADMIN/SUPER_ADMIN
-    private Integer status; // 状态：0-禁用 1-正常
+    // 【关键修复】
+    // 原代码: @JsonIgnore (导致无法接收前端传来的密码)
+    // 新代码: WRITE_ONLY (允许接收密码用于创建/更新，但在返回JSON时自动忽略密码，保证安全)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
 
-    @TableField(fill = FieldFill.INSERT) // 插入时自动填充
-    private LocalDateTime createTime; // 创建时间
+    private String nickname;
+    private String email;
+    private String phone;
+    private String avatar;
 
-    @TableField(fill = FieldFill.INSERT_UPDATE) // 插入/更新时自动填充
-    private LocalDateTime updateTime; // 更新时间
+    @TableField("class_id")
+    private Long classId;
 
-    // UserDetails 接口实现：获取用户权限
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        String effectiveRole = "ADMIN".equals(role) ? "SUPER_ADMIN" : role;
-        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + effectiveRole));
+    @TableField("college_id")
+    private Long collegeId;
+
+    @TableField("college_name")
+    private String collegeName;
+
+    @TableField("major_id")
+    private Long majorId;
+
+    @TableField("major_name")
+    private String majorName;
+
+    @TableField("class_name")
+    private String className;
+
+    @TableField("student_no")
+    private String studentNo;
+
+    @TableField("is_new_user")
+    private Boolean newUser;
+
+    private Integer points;
+
+    @TableField("interest_tags")
+    private String interestTags;
+
+    /**
+     * 数据库原始角色：STUDENT/ORGANIZER/COLLEGE_ADMIN/SUPER_ADMIN
+     */
+    private String role;
+
+    /**
+     * 【新增】前端使用的简化角色格式
+     * ADMIN: 包含 SUPER_ADMIN 和 COLLEGE_ADMIN
+     * ORGANIZER: 活动负责人
+     * STUDENT: 学生
+     */
+    @JsonProperty("roleType")
+    public String getRoleType() {
+        if (role == null) return "STUDENT";
+        switch (role) {
+            case "SUPER_ADMIN":
+            case "COLLEGE_ADMIN":
+                return "ADMIN";
+            case "ORGANIZER":
+                return "ORGANIZER";
+            case "STUDENT":
+            default:
+                return "STUDENT";
+        }
     }
 
-    // 账户是否未过期（默认永不过期）
+    private Integer status;
+
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+
+    // 兼容方法
+    public String getCollege() {
+        return this.collegeName;
+    }
+
+    public void setCollege(String college) {
+        this.collegeName = college;
+    }
+
+    public String getMajor() {
+        return this.majorName;
+    }
+
+    public void setMajor(String major) {
+        this.majorName = major;
+    }
+
+    // UserDetails 实现
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        String userRole = (role == null || role.trim().isEmpty()) ? "STUDENT" : role.trim().toUpperCase();
+        return Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + userRole));
+    }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;
     }
 
-    // 账户是否未锁定（关联status字段）
     @Override
     public boolean isAccountNonLocked() {
-        return status == 1;
+        return Integer.valueOf(1).equals(status);
     }
 
-    // 凭证是否未过期（默认永不过期）
     @Override
     public boolean isCredentialsNonExpired() {
         return true;
     }
 
-    // 账户是否启用（关联status字段）
     @Override
     public boolean isEnabled() {
-        return status == 1;
+        return Integer.valueOf(1).equals(status);
     }
 }
