@@ -1,47 +1,55 @@
 package com.campus.activity.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.campus.activity.entity.ActivityTag;
+import com.campus.activity.vo.TagTreeVO;
 
 import java.util.List;
 
-/**
- * 活动标签业务服务接口
- */
-public interface ActivityTagService {
+public interface ActivityTagService extends IService<ActivityTag> {
+
+    // ==================== 分类管理 ====================
 
     /**
-     * 分页查询标签列表（多条件筛选）
+     * 获取标签分类树（一级分类 + 二级标签）
      */
-    Page<ActivityTag> getTagList(int pageNum, int pageSize, String category, String keyword);
+    List<TagTreeVO> getTagTree();
 
     /**
-     * 查询所有启用的标签（不分页）
+     * 获取所有分类（一级）
      */
-    List<ActivityTag> getAllTags();
+    List<ActivityTag> getCategories();
 
     /**
-     * 按分类查询标签
+     * 创建分类
      */
-    List<ActivityTag> getTagsByCategory(String category);
+    void createCategory(ActivityTag category);
+
+    // ==================== 标签管理 ====================
 
     /**
-     * 创建标签（校验名称唯一性）
+     * 分页查询标签列表
+     * @param categoryId 分类ID（可选）
+     */
+    Page<ActivityTag> getTagList(int pageNum, int pageSize, Long categoryId, String keyword);
+
+    /**
+     * 根据分类ID查询标签（二级）
+     */
+    List<ActivityTag> getTagsByCategoryId(Long categoryId);
+
+    /**
+     * 创建标签（必须指定parentId分类）
      */
     void createTag(ActivityTag tag);
 
-    /**
-     * 更新标签
-     */
     void updateTag(ActivityTag tag);
 
     /**
-     * 删除标签
+     * 删除标签/分类（分类下有标签时不能删除）
      */
     void deleteTag(Long id);
 
-    /**
-     * 增加标签使用次数
-     */
     void incrementUsageCount(Long id);
 }
