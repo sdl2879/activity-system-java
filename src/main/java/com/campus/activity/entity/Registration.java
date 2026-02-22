@@ -15,6 +15,11 @@ public class Registration {
     private Integer status; // 报名状态：0-已报名 1-已签到 2-已取消
     private String remark; // 报名备注
 
+    // ✅ 新增：签到相关字段（对应数据库表中的字段）
+    private String checkInType; // 签到方式：manual-手动, qrcode-二维码, location-定位, face-人脸
+    private String location; // 签到位置
+    private LocalDateTime checkInTime; // 签到时间
+
     @TableField(fill = FieldFill.INSERT) // 插入时自动填充
     private LocalDateTime createTime; // 报名创建时间
 
